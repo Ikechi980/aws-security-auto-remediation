@@ -1,0 +1,27 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo "Installing dependencies"
+      - yum update -y
+      - yum install -y yum-utils jq unzip zip python3-pip
+      - yum-config-manager --add-repo https://rpm.releases.hashicorp.com/AmazonLinux/hashicorp.repo
+      - yum install -y terraform
+      - terraform --version
+      - pip3 install botocore boto3 packaging awscli
+      - export ACCOUNT_ID=$(aws sts get-caller-identity --query "Account" --output text)
+  build:
+    commands:
+      - cd infra/management
+      - echo "Running Terraform in ${ENVIRONMENT}"
+      - terraform init -reconfigure -backend-config="${ENVIRONMENT}-backend.tfvars"
+      - terraform validate
+      - terraform fmt -recursive
+      - terraform plan -var-file="${ENVIRONMENT}.tfvars" -out="terraform-plan-${ENVIRONMENT}.tfplan"
+      - terraform "${TERRAFORM_INPUT}" -var-file="${ENVIRONMENT}.tfvars" -auto-approve
+  post_build:
+    commands:
+      - echo "Uploading Terraform plan to S3"
+      - aws s3 cp terraform-plan-${ENVIRONMENT}.tfplan s3://${BUCKET_NAME}/${ENVIRONMENT}/terraform-plan.tfplan
+      - echo "Terraform plan uploaded to s3 successfully"
