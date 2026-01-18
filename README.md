@@ -89,6 +89,17 @@ aws-security-auto-remediator/
 
 ---
 
+## Threat Model
+
+This system treats security automation itself as a high-risk asset due to its organization-wide blast radius.
+
+Key design decisions include centralized enforcement from the management account, strict trust boundaries between detection and remediation, least-privilege cross-account roles, and environment-aware gating for production enforcement.
+
+A full threat model, including STRIDE analysis, is documented here:  
+[SECURITY_THREAT_MODEL.md](./SECURITY_THREAT_MODEL.md)
+
+---
+
 ## Monitoring
 
 - SNS notifications for detection and outcome events
